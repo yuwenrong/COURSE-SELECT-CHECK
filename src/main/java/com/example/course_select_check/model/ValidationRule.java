@@ -21,6 +21,9 @@ public class ValidationRule {
     
     // 不允许作为结尾的节点（季度）
     private Set<Quarter> forbiddenEndQuarters = Set.of();
+    
+    // 是否快速失败：遇到第一个错误就终止
+    private boolean failFast = false;
 
     public ValidationRule() {
     }
@@ -65,6 +68,14 @@ public class ValidationRule {
         this.forbiddenEndQuarters = forbiddenEndQuarters;
     }
 
+    public boolean isFailFast() {
+        return failFast;
+    }
+
+    public void setFailFast(boolean failFast) {
+        this.failFast = failFast;
+    }
+
     // Builder模式
     public static Builder builder() {
         return new Builder();
@@ -95,6 +106,11 @@ public class ValidationRule {
 
         public Builder forbiddenEndQuarters(Set<Quarter> value) {
             rule.forbiddenEndQuarters = value;
+            return this;
+        }
+
+        public Builder failFast(boolean value) {
+            rule.failFast = value;
             return this;
         }
 

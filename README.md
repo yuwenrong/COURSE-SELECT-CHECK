@@ -15,6 +15,7 @@
 | **跨阶段校验** | 是否允许跨阶段（C1→C2）选择 | `allowCrossPhase` |
 | **单独选择校验** | 指定哪些季度可以单独选择 | `standaloneAllowedQuarters` |
 | **结尾校验** | 指定哪些季度不允许作为结尾 | `forbiddenEndQuarters` |
+| **快速失败** | 遇到第一个错误立即终止 | `failFast` |
 
 ## 快速开始
 

@@ -36,10 +36,15 @@ public class CourseSelectionValidationServiceImpl implements CourseSelectionVali
     @Override
     public ValidationResult validate(UserSelection selection, ValidationRule rule) {
         List<String> allErrors = new ArrayList<>();
+        boolean failFast = rule != null && rule.isFailFast();
         
         for (CourseValidator validator : validators) {
             ValidationResult result = validator.validate(selection, rule);
             if (!result.isValid()) {
+                if (failFast) {
+                    // 快速失败模式：立即返回第一个错误
+                    return result;
+                }
                 allErrors.addAll(result.getErrors());
             }
         }

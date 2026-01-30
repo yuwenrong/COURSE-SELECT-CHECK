@@ -286,4 +286,48 @@ public class CourseSelectionValidationTest {
         ValidationResult result = validationService.validate(selection, rule);
         assertTrue(result.isValid(), "空选择应该通过校验");
     }
+    
+    // ==================== 快速失败模式测试 ====================
+    
+    @Test
+    void testFailFast_TerminateOnFirstError() {
+        // 同时违反数量限制和跨阶段规则
+        UserSelection selection = new UserSelection(List.of(
+            new TimeSlot(Phase.C1, Quarter.SUMMER),
+            new TimeSlot(Phase.C2, Quarter.AUTUMN_FIRST),
+            new TimeSlot(Phase.C2, Quarter.AUTUMN_SECOND)
+        ));
+        
+        ValidationRule rule = ValidationRule.builder()
+            .maxSelectionCount(2)              // 超过数量限制
+            .allowCrossPhase(false)            // 不允许跨阶段
+            .forbidSkipSelection(false)
+            .failFast(true)                    // 启用快速失败
+            .build();
+        
+        ValidationResult result = validationService.validate(selection, rule);
+        assertFalse(result.isValid(), "应该失败");
+        assertEquals(1, result.getErrors().size(), "快速失败模式应该只返回第一个错误");
+    }
+    
+    @Test
+    void testNonFailFast_CollectAllErrors() {
+        // 同时违反数量限制和跨阶段规则
+        UserSelection selection = new UserSelection(List.of(
+            new TimeSlot(Phase.C1, Quarter.SUMMER),
+            new TimeSlot(Phase.C2, Quarter.AUTUMN_FIRST),
+            new TimeSlot(Phase.C2, Quarter.AUTUMN_SECOND)
+        ));
+        
+        ValidationRule rule = ValidationRule.builder()
+            .maxSelectionCount(2)              // 超过数量限制
+            .allowCrossPhase(false)            // 不允许跨阶段
+            .forbidSkipSelection(false)
+            .failFast(false)                   // 非快速失败模式
+            .build();
+        
+        ValidationResult result = validationService.validate(selection, rule);
+        assertFalse(result.isValid(), "应该失败");
+        assertEquals(2, result.getErrors().size(), "非快速失败模式应该收集所有错误");
+    }
 }
